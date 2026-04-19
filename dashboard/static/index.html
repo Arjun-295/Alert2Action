@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="ACOD — Real-time crisis event monitoring dashboard" />
+    <title>ACOD — Crisis Monitoring Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+    <!-- ── Header ── -->
+    <header id="app-header">
+        <div class="header-left">
+            <div class="logo-mark">
+                <span class="logo-icon">🛡️</span>
+                <div>
+                    <h1>ACOD</h1>
+                    <p class="logo-subtitle">Automated Crisis Orchestration &amp; Dispatch</p>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="connection-badge" id="connection-badge">
+                <span class="pulse-dot"></span>
+                <span id="connection-text">Connecting…</span>
+            </div>
+            <div class="clock" id="clock"></div>
+        </div>
+    </header>
+
+    <!-- ── Stats Strip ── -->
+    <section class="stats-strip" id="stats-strip">
+        <div class="stat-card" id="stat-total">
+            <div class="stat-value" id="val-total">0</div>
+            <div class="stat-label">Total Events</div>
+        </div>
+        <div class="stat-card stat-success" id="stat-dispatched">
+            <div class="stat-value" id="val-dispatched">0</div>
+            <div class="stat-label">Dispatched</div>
+        </div>
+        <div class="stat-card stat-danger" id="stat-failed">
+            <div class="stat-value" id="val-failed">0</div>
+            <div class="stat-label">Failed</div>
+        </div>
+        <div class="stat-card stat-warning" id="stat-errors">
+            <div class="stat-value" id="val-errors">0</div>
+            <div class="stat-label">Errors</div>
+        </div>
+        <div class="stat-card stat-info" id="stat-latency">
+            <div class="stat-value"><span id="val-latency">0</span><span class="stat-unit">ms</span></div>
+            <div class="stat-label">Avg Latency</div>
+        </div>
+    </section>
+
+    <!-- ── Event Feed ── -->
+    <main>
+        <div class="feed-header">
+            <h2>📡 Live Event Feed</h2>
+            <button class="btn-clear" id="btn-clear" title="Clear feed">Clear</button>
+        </div>
+        <div class="event-feed" id="event-feed">
+            <div class="empty-state" id="empty-state">
+                <div class="empty-icon">📭</div>
+                <p>No events yet. Trigger an IoT device to see events appear here in real time.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ── Footer ── -->
+    <footer>
+        <p>ACOD Prototype v1.0 — NENA i3 EIDO Compliant Pipeline</p>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

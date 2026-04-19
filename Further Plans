@@ -1,0 +1,21 @@
+1. True Message Broker Integration (Kafka / MQTT)
+Right now, the system uses an asyncio.Queue as a lightweight memory-backed stand-in for Kafka. Per FR1 and Reliability constraints in the PRD, we need to swap this out for a real message broker like Apache Kafka or RabbitMQ. This will ensure true event-driven durability (messages are not dropped if the server restarts).
+
+2. Containerization (Docker)
+To fulfill the PRD's requirement about Edge/Fog node deployment, we should package the application stack. We can create a Dockerfile and a docker-compose.yml file to spin up the entire system (FastAPI, the database, the dashboard, and a future message broker) reliably across different environments.
+
+3. Production Database Upgrade
+The Unification Engine currently relies on an embedded SQLite database. While great for a prototype, we should migrate the SQLAlchemy configuration to connect to a production-grade relational database like PostgreSQL, which would handle high-concurrency read/write operations during a mass-casualty event more effectively.
+
+4. Comprehensive Testing Suite
+Before transitioning to staging with live endpoints, we should implement a robust testing suite using pytest. This would include:
+
+Unit Tests: Validating the DB queries and NENA i3 formatting logic.
+Integration Tests: Simulating the end-to-end flow from alert ingestion to the dispatcher.
+5. Authentication & Security
+The PRD states that API transmissions must utilize secure endpoints and no PII should leak. We need to implement API keys or OAuth2 middleware for the Ingestion Server so that random hardware cannot blindly post malicious alerts. We should also secure the live WebSocket Dashboard.
+
+6. Preparation for Real RapidSOS API
+Replace the mock_911 server and simulated endpoints by beginning integration with the actual RapidSOS Developer sandbox/staging API, utilizing proper JWT authentication and standard NENA payloads.
+
+Which area would you like to focus on first? I can start setting up Docker, help swap out the event queue for Kafka/RabbitMQ/MQTT, or begin writing the Testing Suite.
