@@ -39,11 +39,9 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 2rem;
-            height: 64px;
-            background: rgba(11, 14, 23, 0.8);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1rem 2rem;
+            background: transparent;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             position: sticky;
             top: 0;
             z-index: 1000;
@@ -59,21 +57,21 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-        .nav-links { display: flex; gap: 0.5rem; }
+        .nav-links { display: flex; gap: 1.5rem; }
         .nav-link {
             display: flex;
             align-items: center;
             gap: 0.5rem;
             padding: 0.5rem 1rem;
             border-radius: 8px;
-            color: #94a3b8;
+            color: #475569;
             text-decoration: none;
             font-size: 0.85rem;
             font-weight: 600;
             transition: all 0.2s;
         }
-        .nav-link:hover { color: #f1f5f9; background: rgba(255,255,255,0.05); }
-        .nav-link.active { color: #fff; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.2); }
+        .nav-link:hover { color: #0f172a; background: rgba(0,0,0,0.04); }
+        .nav-link.active { color: #4f46e5; background: rgba(79, 70, 229, 0.1); border: 1px solid rgba(79, 70, 229, 0.2); }
         .nav-icon { font-size: 1rem; }
         .nav-user { display: flex; align-items: center; gap: 1rem; }
         .user-role { font-size: 0.7rem; color: #64748b; text-transform: uppercase; font-weight: 700; }

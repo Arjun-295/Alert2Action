@@ -16,17 +16,20 @@ from utils.logger import get_logger
 
 log = get_logger(__name__)
 
+from fastapi import APIRouter, Request, HTTPException
+from utils.logger import get_logger
+
+log = get_logger(__name__)
+
 # ──────────────────────────────────────────────
-#  FastAPI Application
+#  FastAPI Router
 # ──────────────────────────────────────────────
-app = FastAPI(
-    title="Mock Municipal 9-1-1 / RapidSOS CAD",
-    description="Simulates a PSAP receiving EIDO digital dispatches.",
-    version="1.0.0",
+router = APIRouter(
+    tags=["Mock 9-1-1 / RapidSOS"],
 )
 
 
-@app.post("/api/v1/emergency/dispatch")
+@router.post("/dispatch")
 async def receive_dispatch(request: Request):
     """
     Receive an EIDO JSON payload from the ACOD dispatch engine.

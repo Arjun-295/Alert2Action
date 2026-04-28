@@ -12,43 +12,32 @@ import orjson
 from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Depends
-from aiokafka import AIOKafkaProducer
-
+from fastapi import APIRouter, Depends
 from ingestion.schemas import AlertPayload, AlertResponse
 from ingestion.dependencies import validate_api_key
-from config.settings import KAFKA_BOOTSTRAP_SERVERS, KAFKA_TOPIC
+from config.settings import KAFKA_TOPIC
 from utils.logger import get_logger
 
 
 log = get_logger(__name__)
 
-# Global producer
+# The producer will be injected or accessed globally from the unified app lifespan
 producer = None
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+def set_producer(p):
     global producer
-    producer = AIOKafkaProducer(bootstrap_servers=KAFKA_BOOTSTRAP_SERVERS)
-    await producer.start()
-    log.info(f"[KAFKA] Producer connected to {KAFKA_BOOTSTRAP_SERVERS}")
-    yield
-    await producer.stop()
-    log.info("[KAFKA] Producer disconnected")
+    producer = p
 
 # ──────────────────────────────────────────────
-#  FastAPI Application
+#  FastAPI Router
 # ──────────────────────────────────────────────
-app = FastAPI(
-    title="ACOD Ingestion Server",
-    description="Receives IoT hardware alerts and queues them for processing via Kafka.",
-    version="1.0.0",
-    lifespan=lifespan
+router = APIRouter(
+    tags=["Ingestion"],
 )
 
 
-@app.post(
-    "/api/v1/alerts/ingest",
+@router.post(
+    "/ingest",
     response_model=AlertResponse,
     summary="Ingest a hardware alert",
 )
@@ -79,6 +68,10 @@ async def ingest_alert(
         "timestamp":  alert.timestamp,
         "received_at": datetime.now(timezone.utc).isoformat(),
     }
+
+    if producer is None:
+        log.error("Kafka Producer not initialized!")
+        return AlertResponse(status="error", message="Internal Server Error: Kafka not connected")
 
     # Push into Kafka topic
     payload_bytes = orjson.dumps(event)

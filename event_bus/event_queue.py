@@ -76,12 +76,23 @@ async def consume_events() -> None:
 
     await asyncio.sleep(2)
 
-    consumer = AIOKafkaConsumer(
-        KAFKA_TOPIC,
-        bootstrap_servers=KAFKA_BOOTSTRAP_SERVERS,
-        group_id="acod-pipeline-group",
-        auto_offset_reset="earliest"
-    )
+    from config.settings import KAFKA_BOOTSTRAP_SERVERS, KAFKA_TOPIC, KAFKA_USERNAME, KAFKA_PASSWORD
+
+    kafka_kwargs = {
+        "bootstrap_servers": KAFKA_BOOTSTRAP_SERVERS,
+        "group_id": "acod-pipeline-group",
+        "auto_offset_reset": "earliest"
+    }
+
+    if KAFKA_USERNAME and KAFKA_PASSWORD:
+        kafka_kwargs.update({
+            "security_protocol": "SASL_SSL",
+            "sasl_mechanism": "SCRAM-SHA-256",
+            "sasl_plain_username": KAFKA_USERNAME,
+            "sasl_plain_password": KAFKA_PASSWORD,
+        })
+
+    consumer = AIOKafkaConsumer(KAFKA_TOPIC, **kafka_kwargs)
 
     await consumer.start()
     log.info(f"[KAFKA] Consumer connected to {KAFKA_BOOTSTRAP_SERVERS} | topic={KAFKA_TOPIC}")

@@ -12,16 +12,16 @@
     <style>
         /* Embedded map styles */
         .map-section {
-            background: #1a1a24;
+            background: #ffffff;
             padding: 20px;
             border-radius: 12px;
-            border: 1px solid #333;
+            border: 1px solid #e2e8f0;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
         .map-title {
-            color: #888;
+            color: #64748b;
             font-size: 0.8rem;
             text-transform: uppercase;
             letter-spacing: 0.1em;
@@ -29,19 +29,19 @@
             font-weight: 700;
         }
         .room {
-            fill: #2a2a35;
-            stroke: #3f3f4c;
+            fill: #f1f5f9;
+            stroke: #cbd5e1;
             stroke-width: 2px;
             transition: all 0.3s ease;
         }
         .corridor {
-            fill: #14141d;
-            stroke: #2b2b36;
+            fill: #ffffff;
+            stroke: #e2e8f0;
             stroke-width: 1px;
         }
         .door-swing {
             fill: none;
-            stroke: #444;
+            stroke: #94a3b8;
             stroke-width: 1px;
             stroke-dasharray: 2 2;
         }
@@ -58,7 +58,7 @@
         }
 
         .room-label {
-            fill: #888;
+            fill: #475569;
             font-size: 24px;
             font-weight: 600;
             pointer-events: none;
@@ -151,7 +151,7 @@
         .step {
             flex: 1;
             height: 4px;
-            background: #2a2a35;
+            background: #e2e8f0;
             border-radius: 2px;
             position: relative;
         }
@@ -173,8 +173,8 @@
         .stat-primary { border-bottom-color: #4dabf7; }
 
         /* Global Alert States */
-        .state-lockdown { background: radial-gradient(circle, #4a0000 0%, #0b0e17 100%) !important; }
-        .state-evacuation { background: radial-gradient(circle, #4a4a00 0%, #0b0e17 100%) !important; }
+        .state-lockdown { background: radial-gradient(circle, #fee2e2 0%, #f8fafc 100%) !important; }
+        .state-evacuation { background: radial-gradient(circle, #fef3c7 0%, #f8fafc 100%) !important; }
         
         .emergency-banner {
             display: none;
