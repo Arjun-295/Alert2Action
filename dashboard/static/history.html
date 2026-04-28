@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>ACOD — Incident History</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <style>
+        .history-container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+        .history-list { display: flex; flex-direction: column; gap: 15px; }
+        .history-item {
+            background: rgba(17, 24, 39, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 100px 1fr 120px 180px;
+            align-items: center;
+        }
+        .h-type { font-weight: 800; text-transform: uppercase; font-size: 0.75rem; color: #818cf8; }
+        .h-loc { font-size: 0.95rem; font-weight: 600; }
+        .h-status {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-align: center;
+        }
+        .h-time { font-family: monospace; color: #64748b; font-size: 0.8rem; text-align: right; }
+        
+        .status-dispatched { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .status-failed { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+    </style>
+</head>
+<body>
+    <header></header>
+    <script src="/static/nav.js"></script>
+
+    <main class="history-container">
+        <h1 style="margin-bottom: 30px;">📜 Incident History & Audit Logs</h1>
+        
+        <div class="history-list" id="history-list">
+            <!-- Data injected via JS -->
+        </div>
+    </main>
+
+    <script>
+        async function loadHistory() {
+            const resp = await fetch('/api/history');
+            const data = await resp.json();
+            const list = document.getElementById('history-list');
+            
+            list.innerHTML = data.map(item => `
+                <div class="history-item">
+                    <div class="h-type">${item.type.replace('_', ' ')}</div>
+                    <div>
+                        <div class="h-loc">${item.location}</div>
+                        <div style="font-size: 0.8rem; color: #64748b;">${item.personnel}  |  ID: ${item.event_id}</div>
+                    </div>
+                    <div class="h-status status-${item.status}">${item.status.toUpperCase()}</div>
+                    <div class="h-time">${new Date(item.timestamp).toLocaleString()}</div>
+                </div>
+            `).join('');
+        }
+        loadHistory();
+    </script>
+</body>
+</html>

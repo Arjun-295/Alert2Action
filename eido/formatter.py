@@ -13,13 +13,12 @@ log = get_logger(__name__)
 def build_eido(event: dict, context: dict) -> dict:
     """
     Construct a NENA i3 EIDO-compliant payload.
-
-    Args:
-        event:   the internal event envelope (event_id, device_id, event_type, timestamp)
-        context: the unified spatial data from the Unification Engine
-
-    Returns:
-        A dict representing the EIDO JSON payload ready for dispatch.
+    
+    Includes:
+    - Spatial location (Site, Structure, Floor, Room)
+    - Device metadata
+    - Subscriber info (Personnel linked to the location)
+    - Custom extensions (SVG IDs for mapping)
     """
 
     eido = {
@@ -38,18 +37,31 @@ def build_eido(event: dict, context: dict) -> dict:
                 "room":      context["room"],
             },
 
+            "subscriber": {
+                "name":      context["personnel"]["name"] if context.get("personnel") else "Unknown",
+                "role":      context["personnel"]["role"] if context.get("personnel") else "N/A",
+                "id":        context["personnel"]["employee_id"] if context.get("personnel") else "N/A",
+            },
+
             "device_info": {
                 "device_id":   event["device_id"],
                 "device_type": context["device_type"],
                 "description": context["device_description"],
                 "status":      "Active Tracking",
             },
+
+            "additional_info": {
+                "organization": context["organization"],
+                "facility":     context["facility"],
+                "svg_id":       context["svg_id"],       # Pass SVG ID for dashboard highlighting
+            }
         },
     }
 
     log.info(
         f"[EIDO] Built  |  incident={event['event_id']}  "
-        f"type={event['event_type']}  floor={context['floor']}"
+        f"personnel={eido['incident']['subscriber']['name']}  "
+        f"svg_id={context['svg_id']}"
     )
 
     return eido

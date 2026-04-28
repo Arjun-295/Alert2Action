@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>ACOD — Device Registry</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <style>
+        .registry-container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+        .registry-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(17, 24, 39, 0.7);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .registry-table th {
+            text-align: left;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            color: #64748b;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        .registry-table td {
+            padding: 15px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+        }
+        .device-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-right: 5px;
+        }
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <header></header>
+    <script src="/static/nav.js"></script>
+
+    <main class="registry-container">
+        <h1 style="margin-bottom: 30px;">📁 Device & Location Registry</h1>
+        
+        <table class="registry-table">
+            <thead>
+                <tr>
+                    <th>Location</th>
+                    <th>SVG ID</th>
+                    <th>Assigned Personnel</th>
+                    <th>Wing / Floor</th>
+                    <th>Linked Devices</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="registry-body">
+                <!-- Data injected via JS -->
+            </tbody>
+        </table>
+    </main>
+
+    <script>
+        async function loadRegistry() {
+            const resp = await fetch('/api/registry');
+            const data = await resp.json();
+            const body = document.getElementById('registry-body');
+            
+            body.innerHTML = data.map(item => `
+                <tr>
+                    <td><strong>${item.name}</strong></td>
+                    <td style="font-family: monospace; color: #64748b;">${item.svg_id}</td>
+                    <td>${item.personnel}</td>
+                    <td>${item.wing} / Floor ${item.floor}</td>
+                    <td>
+                        ${item.devices.map(d => `<span class="device-tag">${d.id}</span>`).join('')}
+                    </td>
+                    <td><span class="status-dot"></span> Online</td>
+                </tr>
+            `).join('');
+        }
+        loadRegistry();
+    </script>
+</body>
+</html>

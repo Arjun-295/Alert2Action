@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RAPID_EV - Map Highlight Test</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        background-color: #1e1e24; /* Dark background to make alerts pop */
+        padding: 40px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .dashboard-panel {
+        background: #2b2b36;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        text-align: center;
+        color: white;
+      }
+
+      /* --- SVG BASE STYLES --- */
+      .room {
+        fill: #4a4a59;
+        stroke: #2b2b36;
+        stroke-width: 4px;
+        transition: fill 0.3s ease;
+      }
+      .corridor {
+        fill: #3f3f4c;
+        stroke: #2b2b36;
+        stroke-width: 2px;
+      }
+      .door-swing {
+        fill: none;
+        stroke: #666;
+        stroke-width: 2px;
+        stroke-dasharray: 4 4;
+      }
+
+      /* --- THE ALERT HIGHLIGHT STYLES --- */
+      @keyframes emergency-pulse {
+        0% {
+          filter: drop-shadow(0 0 0px rgba(255, 51, 51, 0.5));
+          fill: #ff4d4d;
+        }
+        50% {
+          filter: drop-shadow(0 0 20px rgba(255, 51, 51, 1));
+          fill: #ff1a1a;
+        }
+        100% {
+          filter: drop-shadow(0 0 0px rgba(255, 51, 51, 0.5));
+          fill: #ff4d4d;
+        }
+      }
+
+      .highlight-alert {
+        /* This class triggers the red color and the glowing pulse */
+        animation: emergency-pulse 1.5s infinite;
+        stroke: #ffcccc;
+      }
+
+      /* --- UI CONTROLS --- */
+      .controls {
+        margin-top: 30px;
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+      }
+      button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        background: #4a4a59;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background 0.2s;
+      }
+      button:hover {
+        background: #606070;
+      }
+      button.trigger {
+        background: #dc3545;
+      }
+      button.trigger:hover {
+        background: #c82333;
+      }
+      button.clear {
+        background: #28a745;
+      }
+      button.clear:hover {
+        background: #218838;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-panel">
+      <h2>Real-Time Dashboard (Mockup)</h2>
+
+      <svg
+        width="800"
+        height="400"
+        viewBox="0 0 800 600"
+        xmlns="http://www.w3.org/2000/svg"
+        id="floor-plan"
+      >
+        <rect
+          id="room_top_1"
+          class="room"
+          x="50"
+          y="50"
+          width="130"
+          height="190"
+        />
+        <rect
+          id="room_top_2"
+          class="room"
+          x="190"
+          y="50"
+          width="160"
+          height="190"
+        />
+        <rect
+          id="room_top_3"
+          class="room"
+          x="360"
+          y="50"
+          width="160"
+          height="190"
+        />
+        <rect
+          id="room_top_4"
+          class="room"
+          x="530"
+          y="50"
+          width="220"
+          height="190"
+        />
+
+        <rect
+          id="main_corridor"
+          class="corridor"
+          x="50"
+          y="250"
+          width="700"
+          height="100"
+        />
+
+        <path class="door-swing" d="M 50,360 A 90,90 0 0,0 140,450" />
+        <line
+          x1="140"
+          y1="360"
+          x2="140"
+          y2="450"
+          stroke="#666"
+          stroke-width="2"
+        />
+        <rect
+          id="room_bot_1"
+          class="room"
+          x="190"
+          y="360"
+          width="160"
+          height="190"
+        />
+        <rect
+          id="room_bot_2"
+          class="room"
+          x="360"
+          y="360"
+          width="160"
+          height="190"
+        />
+        <rect
+          id="room_bot_3"
+          class="room"
+          x="530"
+          y="360"
+          width="220"
+          height="190"
+        />
+      </svg>
+
+      <div class="controls">
+        <button class="trigger" onclick="simulateIncomingData('room_top_1')">
+          Trigger: Top Left Room
+        </button>
+        <button class="trigger" onclick="simulateIncomingData('room_bot_3')">
+          Trigger: Bottom Right Room
+        </button>
+        <button class="clear" onclick="clearAllAlerts()">
+          Clear Active Alerts
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // This function mimics what your WebSocket listener will do when an EIDO payload arrives
+      function simulateIncomingData(roomId) {
+        // 1. Find the specific room in the SVG using its ID
+        const targetRoom = document.getElementById(roomId);
+
+        if (targetRoom) {
+          // 2. Add the CSS class to trigger the red highlight and pulse animation
+          targetRoom.classList.add("highlight-alert");
+
+          // 3. SVG rendering trick: Move the highlighted room to the very end of the SVG.
+          // SVGs render back-to-front. If we don't do this, the glowing shadow
+          // might get cut off by the borders of adjacent rooms.
+          targetRoom.parentNode.appendChild(targetRoom);
+
+          console.log(`Crisis triggered in: ${roomId}`);
+        } else {
+          console.error(`Error: Could not find room ${roomId} on the map.`);
+        }
+      }
+
+      function clearAllAlerts() {
+        // Find all rooms currently in an alert state
+        const activeRooms = document.querySelectorAll(".highlight-alert");
+
+        // Remove the class from each one
+        activeRooms.forEach((room) => {
+          room.classList.remove("highlight-alert");
+        });
+
+        console.log("All alerts cleared. System normalized.");
+      }
+    </script>
+  </body>
+</html>

@@ -64,12 +64,18 @@ class EventLog:
 
     def get_stats(self) -> dict:
         """Return aggregate statistics."""
+        total = self._stats["total_events"]
+        dispatched = self._stats["dispatched"]
+        
+        success_rate = (dispatched / total * 100) if total > 0 else 0
+        
         return {
-            "total_events":   self._stats["total_events"],
-            "dispatched":     self._stats["dispatched"],
+            "total_events":   total,
+            "dispatched":     dispatched,
             "failed":         self._stats["failed"],
             "errors":         self._stats["errors"],
             "avg_latency_ms": round(self._stats["avg_latency_ms"], 1),
+            "success_rate":   round(success_rate, 1),
         }
 
     # ──────────────────────────────────────────

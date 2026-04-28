@@ -6,3 +6,7 @@ httpx==0.28.1
 jsonschema==4.23.0
 websockets==15.0.1
 colorama==0.4.6
+aiokafka==0.13.0
+orjson==3.11.8
+firebase-admin==6.6.0
+

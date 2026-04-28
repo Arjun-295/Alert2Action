@@ -35,6 +35,9 @@ app = FastAPI(
 )
 
 
+from database.connection import SessionLocal
+from database.models import Room, Device, Incident, Personnel
+
 # ── REST endpoints ──
 @app.get("/api/events")
 async def get_events():
@@ -49,6 +52,53 @@ async def get_events():
 async def get_stats():
     """Return aggregate pipeline statistics."""
     return dashboard_event_log.get_stats()
+
+
+@app.get("/api/registry")
+async def get_registry():
+    """Return the full device and location mapping."""
+    db = SessionLocal()
+    try:
+        rooms = db.query(Room).all()
+        data = []
+        for r in rooms:
+            devices = db.query(Device).filter(Device.room_id == r.id).all()
+            staff = db.query(Personnel).filter(Personnel.room_id == r.id).first()
+            data.append({
+                "id": r.id,
+                "name": r.name,
+                "svg_id": r.svg_id,
+                "floor": r.floor,
+                "wing": r.wing,
+                "personnel": f"{staff.first_name} {staff.last_name}" if staff else "Unassigned",
+                "devices": [{"id": d.device_id, "type": d.device_type} for d in devices]
+            })
+        return data
+    finally:
+        db.close()
+
+
+@app.get("/api/history")
+async def get_history():
+    """Return historical incident logs."""
+    db = SessionLocal()
+    try:
+        # Use .timestamp instead of .created_at, and join relationships for location/personnel
+        incidents = db.query(Incident).order_by(Incident.timestamp.desc()).limit(100).all()
+        return [
+            {
+                "id": i.id,
+                "event_id": i.event_id,
+                "type": i.event_type,
+                "status": i.status,
+                "location": i.room.name if i.room else "N/A",
+                "personnel": f"{i.personnel.first_name} {i.personnel.last_name}" if i.personnel else "Unassigned",
+                "timestamp": i.timestamp.isoformat()
+            }
+            for i in incidents
+        ]
+    finally:
+        db.close()
 
 
 # ── WebSocket for real-time push ──
@@ -85,5 +135,16 @@ app.mount("/static", StaticFiles(directory=DASHBOARD_STATIC_DIR), name="static")
 
 @app.get("/")
 async def serve_dashboard():
-    """Serve the main dashboard HTML page."""
     return FileResponse(f"{DASHBOARD_STATIC_DIR}/index.html")
+
+@app.get("/command")
+async def serve_command():
+    return FileResponse(f"{DASHBOARD_STATIC_DIR}/command.html")
+
+@app.get("/registry")
+async def serve_registry():
+    return FileResponse(f"{DASHBOARD_STATIC_DIR}/registry.html")
+
+@app.get("/history")
+async def serve_history():
+    return FileResponse(f"{DASHBOARD_STATIC_DIR}/history.html")

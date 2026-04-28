@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>ACOD — Command Center</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <style>
+        .command-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .command-card {
+            background: rgba(17, 24, 39, 0.7);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .command-card:hover { transform: scale(1.02); border-color: rgba(99, 102, 241, 0.3); }
+        
+        .btn-huge {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: none;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            transition: all 0.3s;
+        }
+        .btn-huge:active { transform: scale(0.9); }
+        
+        .card-lockdown .btn-huge { background: #ff0000; box-shadow: 0 0 40px rgba(255,0,0,0.3); }
+        .card-evac .btn-huge { background: #ffaa00; box-shadow: 0 0 40px rgba(255,170,0,0.3); }
+        
+        .command-card h2 { font-size: 1.8rem; margin-bottom: 10px; }
+        .command-card p { color: #94a3b8; margin-bottom: 30px; font-size: 1rem; }
+        
+        .confirmation-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+        .confirm-box {
+            background: #1e1e2e;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid #ff0000;
+            max-width: 400px;
+        }
+        .confirm-actions { display: flex; gap: 20px; margin-top: 30px; justify-content: center; }
+        .btn-confirm { padding: 12px 30px; border-radius: 8px; border: none; font-weight: 800; cursor: pointer; }
+        .btn-yes { background: #ff0000; color: white; }
+        .btn-no { background: #333; color: white; }
+
+        .status-banner {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            text-align: center;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <header></header>
+    <script src="/static/nav.js"></script>
+
+    <main style="padding: 40px;">
+        <div class="status-banner">
+            ✅ System State: NORMAL  |  Facility Secured
+        </div>
+
+        <div class="command-grid">
+            <div class="command-card card-lockdown">
+                <button class="btn-huge" onclick="confirmAction('LOCKDOWN')">🔒</button>
+                <h2>Building Lockdown</h2>
+                <p>Seal all external exits and secure internal zones. All personnel must remain in place.</p>
+            </div>
+
+            <div class="command-card card-evac">
+                <button class="btn-huge" onclick="confirmAction('EVACUATION')">🏃</button>
+                <h2>Initiate Evacuation</h2>
+                <p>Broadcast audible alarms and guide personnel to the nearest safe exit assembly point.</p>
+            </div>
+        </div>
+    </main>
+
+    <div class="confirmation-overlay" id="confirm-overlay">
+        <div class="confirm-box">
+            <h1 id="confirm-title" style="color: #ff0000; margin-bottom: 10px;">CONFIRM ACTION</h1>
+            <p id="confirm-msg" style="color: #94a3b8;">Are you sure you want to trigger a property-wide Lockdown?</p>
+            <div class="confirm-actions">
+                <button class="btn-confirm btn-yes" onclick="executeAction()">YES, AUTHORIZE</button>
+                <button class="btn-confirm btn-no" onclick="closeConfirm()">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAction = '';
+        const overlay = document.getElementById('confirm-overlay');
+        const title = document.getElementById('confirm-title');
+        const msg = document.getElementById('confirm-msg');
+
+        function confirmAction(action) {
+            currentAction = action;
+            title.textContent = `CONFIRM ${action}`;
+            msg.textContent = `Are you sure you want to trigger a property-wide ${action.toLowerCase()}? This will notify all emergency responders.`;
+            overlay.style.display = 'flex';
+        }
+
+        function closeConfirm() {
+            overlay.style.display = 'none';
+        }
+
+        function executeAction() {
+            alert(`${currentAction} AUTHORIZED. Broadcasting to facility...`);
+            closeConfirm();
+        }
+    </script>
+</body>
+</html>

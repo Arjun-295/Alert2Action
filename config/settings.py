@@ -13,6 +13,8 @@ import os
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATABASE_PATH = os.path.join(BASE_DIR, "acod.db")
 DASHBOARD_STATIC_DIR = os.path.join(BASE_DIR, "dashboard", "static")
+FIREBASE_CREDENTIALS_PATH = os.path.join(BASE_DIR, "firebase-credentials.json")
+
 
 # ──────────────────────────────────────────────
 #  Server Ports
@@ -40,9 +42,11 @@ INGESTION_API_URL = (
 )
 
 # ──────────────────────────────────────────────
-#  Authentication (Mock OAuth 2.0)
+#  Authentication & Security
 # ──────────────────────────────────────────────
 DISPATCH_AUTH_TOKEN = "Bearer ACOD_SECURE_DISPATCH_TOKEN_v1"
+INGESTION_API_KEY = "acod_secret_key_v1"
+
 
 # ──────────────────────────────────────────────
 #  Dispatch Retry Policy
@@ -52,9 +56,12 @@ DISPATCH_RETRY_BASE_DELAY = 1.0          # seconds (exponential: 1s → 2s → 4
 DISPATCH_REQUEST_TIMEOUT = 5.0           # seconds
 
 # ──────────────────────────────────────────────
-#  Event Queue
+#  Event Queue / Kafka
 # ──────────────────────────────────────────────
 EVENT_QUEUE_MAX_SIZE = 1000              # max buffered events
+KAFKA_BOOTSTRAP_SERVERS = "127.0.0.1:9092"
+KAFKA_TOPIC = "acod_alerts"
+
 
 # ──────────────────────────────────────────────
 #  Dashboard

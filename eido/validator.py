@@ -49,6 +49,16 @@ EIDO_SCHEMA = {
                     "additionalProperties": False,
                 },
 
+                "subscriber": {
+                    "type": "object",
+                    "properties": {
+                        "name": {"type": "string"},
+                        "role": {"type": "string"},
+                        "id":   {"type": "string"},
+                    },
+                    "additionalProperties": False,
+                },
+
                 "device_info": {
                     "type": "object",
                     "required": ["device_id", "device_type", "status"],
@@ -57,6 +67,16 @@ EIDO_SCHEMA = {
                         "device_type": {"type": "string", "minLength": 1},
                         "description": {"type": "string"},
                         "status":      {"type": "string"},
+                    },
+                    "additionalProperties": False,
+                },
+
+                "additional_info": {
+                    "type": "object",
+                    "properties": {
+                        "organization": {"type": "string"},
+                        "facility":     {"type": "string"},
+                        "svg_id":       {"type": "string"},
                     },
                     "additionalProperties": False,
                 },

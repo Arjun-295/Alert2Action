@@ -1,21 +1,57 @@
 1. True Message Broker Integration (Kafka / MQTT)
-Right now, the system uses an asyncio.Queue as a lightweight memory-backed stand-in for Kafka. Per FR1 and Reliability constraints in the PRD, we need to swap this out for a real message broker like Apache Kafka or RabbitMQ. This will ensure true event-driven durability (messages are not dropped if the server restarts).
+   Right now, the system uses an asyncio.Queue as a lightweight memory-backed stand-in for Kafka. Per FR1 and Reliability constraints in the PRD, we need to swap this out for a real message broker like Apache Kafka or RabbitMQ. This will ensure true event-driven durability (messages are not dropped if the server restarts).
 
 2. Containerization (Docker)
-To fulfill the PRD's requirement about Edge/Fog node deployment, we should package the application stack. We can create a Dockerfile and a docker-compose.yml file to spin up the entire system (FastAPI, the database, the dashboard, and a future message broker) reliably across different environments.
+   To fulfill the PRD's requirement about Edge/Fog node deployment, we should package the application stack. We can create a Dockerfile and a docker-compose.yml file to spin up the entire system (FastAPI, the database, the dashboard, and a future message broker) reliably across different environments.
 
 3. Production Database Upgrade
-The Unification Engine currently relies on an embedded SQLite database. While great for a prototype, we should migrate the SQLAlchemy configuration to connect to a production-grade relational database like PostgreSQL, which would handle high-concurrency read/write operations during a mass-casualty event more effectively.
+   The Unification Engine currently relies on an embedded SQLite database. While great for a prototype, we should migrate the SQLAlchemy configuration to connect to a production-grade relational database like PostgreSQL, which would handle high-concurrency read/write operations during a mass-casualty event more effectively.
 
 4. Comprehensive Testing Suite
-Before transitioning to staging with live endpoints, we should implement a robust testing suite using pytest. This would include:
+   Before transitioning to staging with live endpoints, we should implement a robust testing suite using pytest. This would include:
 
 Unit Tests: Validating the DB queries and NENA i3 formatting logic.
-Integration Tests: Simulating the end-to-end flow from alert ingestion to the dispatcher.
-5. Authentication & Security
+Integration Tests: Simulating the end-to-end flow from alert ingestion to the dispatcher. 5. Authentication & Security
 The PRD states that API transmissions must utilize secure endpoints and no PII should leak. We need to implement API keys or OAuth2 middleware for the Ingestion Server so that random hardware cannot blindly post malicious alerts. We should also secure the live WebSocket Dashboard.
 
 6. Preparation for Real RapidSOS API
-Replace the mock_911 server and simulated endpoints by beginning integration with the actual RapidSOS Developer sandbox/staging API, utilizing proper JWT authentication and standard NENA payloads.
+   Replace the mock_911 server and simulated endpoints by beginning integration with the actual RapidSOS Developer sandbox/staging API, utilizing proper JWT authentication and standard NENA payloads.
 
 Which area would you like to focus on first? I can start setting up Docker, help swap out the event queue for Kafka/RabbitMQ/MQTT, or begin writing the Testing Suite.
+
+UI PLANS
+To create a professional "Command Center" experience for crisis orchestration, the ACOD dashboard should prioritize **immediacy, spatial awareness, and actionable intelligence**.
+
+Based on the work we've done so far and industry standards for emergency management, here are the core and advanced UI features that should be present:
+
+### 1. Spatial & Visual Awareness (Core)
+
+- **Interactive SVG Floor Plan (Implemented)**: Highlighting the exact room in red with a pulsing animation to eliminate confusion.
+- **Dynamic Room Labels (Implemented)**: Ensuring operators don't have to guess room numbers or names.
+- **Floor/Facility Selector**: A dropdown to switch the view between different buildings (e.g., North Tower vs. South Tower) or different floors.
+
+### 2. Real-Time Intelligence (Core)
+
+- **Live Event Feed (Implemented)**: A scrolling list of active alerts with clear color-coding (Red for Panic, Fire; Yellow for Gas/Gunshot).
+- **Personnel Context (Implemented)**: Displaying the name and role of the employee assigned to the room (e.g., "👤 Alice Smith - Manager").
+- **Stats Dashboard (Implemented)**: Real-time counters for total incidents, success rates, and pipeline latency (performance tracking).
+
+### 3. Actionable Controls (Advanced)
+
+- **Auditory Alerts**: Distinct "Emergency" sounds for high-priority alerts (Panic/Gunshot) to grab the operator's attention instantly.
+- **Personnel Quick-Connect**: Click-to-call or click-to-message buttons on the event cards to contact the assigned personnel via radio or mobile.
+- **Manual Dispatch Override**: A "Retry" or "Force Dispatch" button for events that failed validation but still require human-led response.
+- **Property-Wide Broadcast**: A "Big Red Button" to trigger a property-wide evacuation or lockdown alert.
+
+### 4. Historical & Audit Tools (Advanced)
+
+- **Incident History Tab**: A searchable archive of the `Incident` table we just built, allowing security directors to review past performance and response times.
+- **Incident Timeline**: A detailed view for a single alert showing exactly when it was detected, unified, validated, and acknowledged by 9-1-1.
+
+### 5. Aesthetic & UX Features (Wows the User)
+
+- **Glassmorphism UI**: Using semi-transparent panels and blurred backgrounds to create a "futuristic" and premium feel.
+- **Dark Mode Optimization**: Reducing eye strain for 24/7 security operators.
+- **Micro-Animations**: Subtle transitions (like the stat counters "rolling" to new numbers) to make the interface feel alive and responsive.
+
+**Which of these features would you like to implement next? I recommend adding a "Floor/Building Selector" or "Auditory Alerts" to make the system more production-ready.**

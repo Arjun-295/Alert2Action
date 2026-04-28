@@ -12,25 +12,20 @@ import asyncio
 import random
 from datetime import datetime, timezone
 
-from config.settings import INGESTION_API_URL
+from config.settings import INGESTION_API_URL, INGESTION_API_KEY
 from utils.logger import get_logger
+
 
 log = get_logger(__name__)
 
 
 # ──────────────────────────────────────────────
-#  Registered Devices (must match seed data)
+#  Registered Devices (must match seed data in database/seed.py)
 # ──────────────────────────────────────────────
 DEVICES = [
-    {"device_id": "PB-882",  "event_type": "panic_button"},
-    {"device_id": "FA-201",  "event_type": "fire_alarm"},
-    {"device_id": "PB-340",  "event_type": "panic_button"},
-    {"device_id": "PB-501",  "event_type": "panic_button"},
-    {"device_id": "GS-502",  "event_type": "gas_sensor"},
-    {"device_id": "FA-601",  "event_type": "fire_alarm"},
-    {"device_id": "PB-710",  "event_type": "panic_button"},
-    {"device_id": "PB-900",  "event_type": "panic_button"},
-    {"device_id": "GD-901",  "event_type": "gunshot_detector"},
+    {"device_id": "PB-101",  "event_type": "panic_button"},
+    {"device_id": "PB-102",  "event_type": "panic_button"},
+    {"device_id": "FA-101",  "event_type": "fire_alarm"},
 ]
 
 
@@ -43,8 +38,13 @@ async def send_alert(device_id: str, event_type: str) -> None:
     }
 
     try:
+        headers = {"X-API-Key": INGESTION_API_KEY}
         async with httpx.AsyncClient(timeout=5.0) as client:
-            response = await client.post(INGESTION_API_URL, json=payload)
+            response = await client.post(
+                INGESTION_API_URL, 
+                json=payload,
+                headers=headers
+            )
 
         if response.status_code == 200:
             data = response.json()
